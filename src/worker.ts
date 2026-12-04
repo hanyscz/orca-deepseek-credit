@@ -16,7 +16,8 @@ const MESSAGES = {
     failedTip: (msg: string) => `Nepodařilo se načíst kredit: ${msg}`,
     invalidKey: 'Neplatný API klíč',
     unexpected: 'Neočekávaná odpověď',
-    timeout: 'Vypršel časový limit'
+    timeout: 'Vypršel časový limit',
+    retired: 'Plugin už se nevyvíjí. Kredit umí Orca 1.4.290+:\nSettings → Accounts → DeepSeek API'
   },
   en: {
     noKey: 'DeepSeek: set API key',
@@ -25,7 +26,8 @@ const MESSAGES = {
     failedTip: (msg: string) => `Could not load credit: ${msg}`,
     invalidKey: 'Invalid API key',
     unexpected: 'Unexpected response',
-    timeout: 'Request timed out'
+    timeout: 'Request timed out',
+    retired: 'This plugin is deprecated. Orca 1.4.290+ has it built in:\nSettings → Accounts → DeepSeek API'
   }
 } satisfies Record<Lang, unknown>
 
@@ -82,7 +84,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   let timer: ReturnType<typeof setInterval> | undefined
   let stopped = false
 
-  async function show(text: string, tooltip: string, warn: boolean): Promise<void> {
+  async function show(t: Messages, text: string, tooltip: string, warn: boolean): Promise<void> {
     if (stopped) return
     try {
       await orca.host.call('statusBar.update', {
@@ -90,7 +92,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         text,
         icon: warn ? 'warning' : 'database',
         tone: warn ? 'warning' : 'neutral',
-        tooltip,
+        tooltip: `${tooltip}\n\n${t.retired}`,
         visible: true
       })
     } catch {
@@ -102,13 +104,13 @@ export default function activate(orca: OrcaWorkerApi): void {
     const settings = (await orca.settings.get()) as { apiKey?: unknown; language?: unknown }
     const t = MESSAGES[resolveLang(settings.language)]
     const key = typeof settings.apiKey === 'string' ? settings.apiKey.trim() : ''
-    if (!key) return show(t.noKey, t.noKeyTip, true)
+    if (!key) return show(t, t.noKey, t.noKeyTip, true)
     try {
       const credit = await fetchCredit(key, t)
-      await show(`DeepSeek ${credit}`, t.creditTip(credit), false)
+      await show(t, `DeepSeek ${credit}`, t.creditTip(credit), false)
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error)
-      await show('DeepSeek !', t.failedTip(msg), true)
+      await show(t, 'DeepSeek !', t.failedTip(msg), true)
     }
   }
 

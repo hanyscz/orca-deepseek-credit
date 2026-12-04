@@ -1,5 +1,14 @@
 # DeepSeek Credit
 
+> [!WARNING]
+> **Vývoj skončil.** Od verze [1.4.290](https://github.com/stablyai/orca/releases/tag/v1.4.290) ukazuje kredit DeepSeek
+> přímo Orca. Aktualizuj Orcu, zadej API klíč v **Settings → Accounts → DeepSeek API** a tento plugin odinstaluj.
+> Verze 0.1.2 je poslední.
+>
+> **This plugin is deprecated.** Orca [1.4.290](https://github.com/stablyai/orca/releases/tag/v1.4.290) and newer shows
+> your DeepSeek balance itself. Update Orca, add your API key under **Settings → Accounts → DeepSeek API** and uninstall
+> this plugin. Version 0.1.2 is the last one.
+
 ![DeepSeek Credit pro Orca](assets/cover.png)
 
 Malý plugin pro [Orcu](https://github.com/stablyai/orca), který ukazuje **zbývající kredit na platformě DeepSeek**
